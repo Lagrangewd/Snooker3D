@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>斯诺克 3D · 翠台</title>
+<style>/*STYLE*/#cueMap button{padding:7px 11px;font-size:13px;white-space:nowrap}
+@media(max-width:540px){#cueMap{gap:2px}#cueMap button{font-size:12px;padding:5px 4px}.lensBar #sizeInfo small{font-size:10px}.lensBar label{max-width:24vw}}
+</style></head>
+<body>
+<canvas id="game" aria-label="斯诺克球桌，点击目标瞄准，按住空格蓄力，松开击球"></canvas>
+<header>
+<div class="brand">
+<svg viewBox="0 0 52 48" width="45" height="43" fill="none" aria-hidden="true"><path d="M3 36 20 6Q25 -1 30 6L48 36Q51 43 43 43H10Q0 43 3 36Z" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><g fill="currentColor"><circle cx="25.5" cy="18.5" r="6"/><circle cx="18" cy="31.5" r="6"/><circle cx="33" cy="31.5" r="6"/></g></svg>
+<div><strong>斯诺克 <em>3D</em></strong><button id="mode" title="选择模式"><span id="modeName">人机对战</span><i data-i="down"></i></button></div>
+</div>
+<section class="board">
+<div class="team active" id="t0">
+<svg class="portrait" viewBox="0 0 64 64"><defs><linearGradient id="a" x2=".3" y2="1"><stop stop-color="#dfff93"/><stop offset="1" stop-color="#76ab60"/></linearGradient></defs>
+<circle cx="32" cy="32" r="32" fill="url(#a)"/><path d="M4 65Q7 47 23 45L39 44Q57 47 60 65" fill="#192836"/><path d="M22 40L21 48 32 60 41 47 39 35" fill="#de9364"/><path d="M17 24Q16 43 32 46Q44 46 46 26L43 14 21 15" fill="#ffcc94"/><path d="M17 26Q11 23 13 30Q15 35 19 34M45 25Q51 23 49 31L44 34" fill="#f7b783"/>
+<path d="M17 30Q16 24 12 20L14 20Q10 13 20 11Q28 1 41 8L48 6 45 11Q53 16 46 30L43 25 41 18Q33 22 23 18L20 21 19 29" fill="#23212b"/><path d="M18 15Q25 8 36 10L30 13Z" fill="#61423b"/><path d="M23 26 29 25M37 25 42 26M30 38Q34 40 37 37" stroke="#4b2c28" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M27 29v2M39 29v2" stroke="#312426" stroke-width="2.8" stroke-linecap="round"/><path d="M21 43 32 53 41 43 44 48 36 65H29L17 48" fill="#eff5f6"/><path d="M26 50 32 53 38 50V57L32 55 26 57" fill="#15202e"/></svg>
+<div class="name"><b id="player0">玩家</b><small>单杆 <span id="run0">0</span></small></div>
+</div>
+<div class="score"><strong id="s0">0</strong><div class="frame"><span id="frameNo">第 1 局</span><i></i></div><strong id="s1">0</strong></div>
+<div class="team" id="t1">
+<svg class="portrait" viewBox="0 0 64 64"><defs><linearGradient id="b" x2="0" y2="1"><stop stop-color="#b1acff"/><stop offset="1" stop-color="#6254c4"/></linearGradient></defs>
+<circle cx="32" cy="32" r="32" fill="url(#b)"/><path d="M10 65Q10 48 31 48T54 65" fill="#d7e0fa"/><path stroke="#413e76" stroke-width="3" d="M32 11V20"/><circle cx="32" cy="10" r="4" fill="#eef5ff"/><rect x="6" y="27" width="52" height="15" rx="6" fill="#4f4f97"/><rect x="10" y="16" width="44" height="34" rx="14" fill="#e7edff"/><rect x="14" y="23" width="36" height="22" rx="10" fill="#202743"/><path d="M24 31v5M40 31v5" stroke="#83f6ff" stroke-width="4" stroke-linecap="round"/><path d="M29 38Q32 41 35 38" stroke="#8af3ff" stroke-width="1.6" fill="none"/><path d="M25 55H39" stroke="#8484c6" stroke-width="4" stroke-linecap="round"/></svg>
+<div class="name"><b id="player1">电脑</b><small id="runLabel">单杆 <span id="run1">0</span></small></div>
+</div></section>
+<nav>
+<button id="sound" title="音效" aria-label="音效"><i data-i="volume"></i></button>
+<button id="restart" title="重新开局" aria-label="重新开局"><i data-i="refresh"></i></button>
+<button id="help" title="规则与操作" aria-label="规则与操作"><i data-i="help"></i></button>
+<button id="full" title="全屏" aria-label="全屏"><i data-i="full"></i></button>
+</nav>
+</header>
+<div class="status"><span>目标</span><i id="orb"></i><b id="target">红球</b><hr><span>剩余红球</span><b id="red">15</b><hr><span>台面分</span><b id="rest">147</b></div>
+<div id="notice" role="status"></div>
+<div class="assist"><button id="guide" title="切换辅助线 (A)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="18" r="3"/><path d="M8 15 20 3m-7 0h7v7"/></svg><span id="aiming">短线</span><kbd>A</kbd></button><button id="predict" title="模拟母球与首碰球的走位 (T)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="17" r="3"/><path d="m7 14 6-10 7 11m-6-1 6 2 1-6"/></svg><span id="predictLabel">走位预测</span><kbd>T</kbd></button><button id="inspect" title="查看袋口、整台与球杆 (Z)" aria-label="袋口近景"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M6.5 10h7M10 6.5v7"/></svg><span>袋口近景</span><kbd>Z</kbd></button></div>
+<footer>
+ <div class="spinGroup">
+ <div id="spin" role="slider" aria-label="调整母球击球点" title="拖动红点调整杆法，双击复位" tabindex="0"><div id="point"></div></div>
+ <div class="spinText"><span>击球点</span><strong id="spinLabel">中杆</strong></div>
+ </div>
+ <div class="hitGroup">
+  <div class="power"><div class="powerTitle"><span><i data-i="bolt"></i>力度</span><b id="percent">65%</b></div>
+  <input type="range" min="1" max="100" id="power" aria-label="击球力度" value="65"></div>
+  <button id="hit"><i data-i="cue"></i><b>击球</b><kbd>空格</kbd></button>
+ </div>
+ <div class="right">
+ <div class="views" aria-label="视角切换">
+ <button data-view="0" title="立体全景" class="sel"><i data-i="cube"></i><span>3D</span></button>
+ <button data-view="1" title="垂直俯视"><i data-i="table"></i><span>俯视</span></button>
+ <button data-view="2" title="第一视角"><i data-i="eye"></i><span>球杆</span></button>
+ </div>
+ </div>
+</footer>
+<div class="tips"><span id="hint"><i data-i="mouse"></i>点击或拖动瞄准</span><span><kbd>←</kbd><kbd>→</kbd>微调</span><span><kbd>空格</kbd>长按蓄力，松开击球</span><span><kbd>V</kbd>切换视角</span></div>
+<div id="tools"><button id="undo" title="撤销上一杆" aria-label="撤销上一杆"><i data-i="undo"></i></button><button id="replay" title="慢放上一杆" aria-label="慢放上一杆"><i data-i="play"></i></button></div>
+<dialog id="modal"><div class="dialogHead"><h2 id="title"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div><div id="content"></div></dialog>
+<script>
+/*CODE*/
+</script></body></html>
