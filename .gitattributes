@@ -1,0 +1,5 @@
+# Preserve the exact bytes of the bundled page and its source fragments.
+work/** -text
+outputs/*.html -text
+*.png binary
+*.md text eol=lf
